@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Viewer</title>
+
+<style>
+body{
+    background:#0f0f0f;
+    color:white;
+    font-family:Arial,sans-serif;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+textarea{
+    width:100%;
+    height:300px;
+    background:#181818;
+    color:#00ff88;
+    border:none;
+    border-radius:10px;
+    padding:15px;
+    resize:vertical;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:10px;
+    margin-right:10px;
+}
+
+.format{
+    background:#00c853;
+    color:white;
+}
+
+.download{
+    background:#7c4dff;
+    color:white;
+}
+
+input[type=file]{
+    margin:15px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>JSON Viewer</h1>
+
+<input type="file" id="fileInput" accept=".json">
+
+<textarea id="jsonInput" placeholder="Cole seu JSON aqui"></textarea>
+
+<br>
+
+<button class="format" onclick="formatJSON()">Formatar JSON</button>
+<button class="download" onclick="downloadJSON()">Baixar JSON</button>
+
+</div>
+
+<script>
+function formatJSON(){
+    try{
+        const json = JSON.parse(document.getElementById('jsonInput').value);
+        document.getElementById('jsonInput').value =
+            JSON.stringify(json,null,4);
+    }catch(e){
+        alert("JSON inválido");
+    }
+}
+
+document.getElementById('fileInput').addEventListener('change',function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        document.getElementById('jsonInput').value =
+            event.target.result;
+    };
+
+    reader.readAsText(file);
+});
+
+function downloadJSON(){
+    const text = document.getElementById('jsonInput').value;
+
+    const blob = new Blob([text],{
+        type:'application/json'
+    });
+
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'output.json';
+    a.click();
+}
+</script>
+
+</body>
+</html>
